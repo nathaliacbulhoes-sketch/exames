@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Redator de Exames — HMB PS Infantil</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #14171f;
+    --surface2: #1c2030;
+    --border: #2a2f3d;
+    --accent: #3b82f6;
+    --accent2: #60a5fa;
+    --green: #22c55e;
+    --red: #ef4444;
+    --amber: #f59e0b;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    padding: 1.25rem 2rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: var(--surface);
+  }
+
+  .logo-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    flex-shrink: 0;
+  }
+
+  header h1 {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--text);
+  }
+
+  header span {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+    margin-left: auto;
+  }
+
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    height: calc(100vh - 57px);
+  }
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .panel-left { border-right: 1px solid var(--border); }
+
+  .panel-header {
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .panel-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  .panel-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.25rem;
+  }
+
+  textarea {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    resize: none;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--text);
+    caret-color: var(--accent);
+  }
+
+  textarea::placeholder { color: var(--muted); }
+
+  .btn-run {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    letter-spacing: 0.03em;
+  }
+
+  .btn-run:hover { background: var(--accent2); }
+  .btn-run:active { transform: scale(0.97); }
+  .btn-run:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; }
+
+  .btn-secondary {
+    padding: 6px 12px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent2); }
+
+  .output-area {
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .output-section {
+    margin-bottom: 1.25rem;
+  }
+
+  .section-tag {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    text-transform: uppercase;
+    font-family: var(--mono);
+    margin-bottom: 4px;
+    display: block;
+  }
+
+  .output-text {
+    color: var(--text);
+    line-height: 1.75;
+  }
+
+  .status-bar {
+    padding: 0.5rem 1.25rem;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition: background 0.3s;
+  }
+  .status-dot.loading { background: var(--amber); animation: pulse 1s infinite; }
+  .status-dot.done { background: var(--green); }
+  .status-dot.error { background: var(--red); }
+
+  @keyframes pulse {
+    0%,100% { opacity: 1; } 50% { opacity: 0.3; }
+  }
+
+  .status-text {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    gap: 8px;
+    color: var(--muted);
+  }
+
+  .empty-state svg { opacity: 0.3; }
+  .empty-state p { font-size: 13px; font-family: var(--mono); opacity: 0.5; }
+
+  .char-count {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  .char-count.warn { color: var(--amber); }
+  .char-count.over { color: var(--red); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    main { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; height: auto; min-height: calc(100vh - 57px); }
+    .panel-left { border-right: none; border-bottom: 1px solid var(--border); }
+    .panel { height: 50vh; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-dot"></div>
+  <h1>Redator de Exames</h1>
+  <span>HMB · PS Infantil</span>
+</header>
+
+<main>
+  <!-- INPUT -->
+  <div class="panel panel-left">
+    <div class="panel-header">
+      <span class="panel-label">Laudo bruto</span>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="char-count" id="char-count">0 / 8000</span>
+        <button class="btn-secondary" onclick="limpar()">Limpar</button>
+        <button class="btn-run" id="btn-run" onclick="processar()">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><polygon points="3,1 11,6 3,11" fill="white"/></svg>
+          Redigir
+        </button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <textarea
+        id="input"
+        placeholder="Cole aqui o texto do laudo — pode ser o texto completo da Rede D'Or, do MV, do sistema ou digitado manualmente. A IA remove os ruídos e entrega no modelo compacto."
+        oninput="atualizarContador()"
+        spellcheck="false"
+      ></textarea>
+    </div>
+  </div>
+
+  <!-- OUTPUT -->
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-label">Resultado formatado</span>
+      <button class="btn-secondary" id="btn-copiar" onclick="copiar()" style="display:none;">Copiar tudo</button>
+    </div>
+    <div class="panel-body" id="output-body">
+      <div class="empty-state" id="empty-state">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M9 12h6M9 16h4M7 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2h-2M9 3h6a1 1 0 010 2H9a1 1 0 010-2z"/>
+        </svg>
+        <p>Cole o laudo e clique em Redigir</p>
+      </div>
+      <div id="output-content" style="display:none;" class="output-area"></div>
+    </div>
+    <div class="status-bar">
+      <div class="status-dot" id="status-dot"></div>
+      <span class="status-text" id="status-text">Aguardando</span>
+    </div>
+  </div>
+</main>
+
+<script>
+const MAX_CHARS = 8000;
+
+function atualizarContador() {
+  const len = document.getElementById('input').value.length;
+  const el = document.getElementById('char-count');
+  el.textContent = `${len.toLocaleString('pt-BR')} / ${MAX_CHARS.toLocaleString('pt-BR')}`;
+  el.className = 'char-count' + (len > MAX_CHARS ? ' over' : len > MAX_CHARS * 0.8 ? ' warn' : '');
+}
+
+function limpar() {
+  document.getElementById('input').value = '';
+  document.getElementById('output-content').style.display = 'none';
+  document.getElementById('empty-state').style.display = 'flex';
+  document.getElementById('btn-copiar').style.display = 'none';
+  setStatus('idle', 'Aguardando');
+  atualizarContador();
+}
+
+function setStatus(state, msg) {
+  const dot = document.getElementById('status-dot');
+  dot.className = 'status-dot' + (state === 'loading' ? ' loading' : state === 'done' ? ' done' : state === 'error' ? ' error' : '');
+  document.getElementById('status-text').textContent = msg;
+}
+
+function preProcessar(texto) {
+  return texto
+    .replace(/Hash laudo:.*$/gm, '')
+    .replace(/Coletado em.*Liberado em.*$/gm, '')
+    .replace(/Liberação:.*$/gm, '')
+    .replace(/Visualize resultados.*$/gm, '')
+    .replace(/Lais Brito.*CRBM.*$/gm, '')
+    .replace(/www\.rededorsaoluiz.*$/gm, '')
+    .replace(/Laboratório de Análises.*$/gm, '')
+    .replace(/CNPJ:.*$/gm, '')
+    .replace(/Laboratório participante.*$/gm, '')
+    .replace(/Exames de laboratório são complementares.*$/gm, '')
+    .replace(/A análise dos laudos.*$/gm, '')
+    .replace(/\d+\/\d+\s*$/gm, '')
+    .replace(/Exames de Análises Clínicas/gm, '')
+    .replace(/Nota \d+:.*$/gm, '')
+    .replace(/Nota:.*$/gm, '')
+    .replace(/Referência[s]?:.*$/gm, '')
+    .replace(/LOTE:.*$/gm, '')
+    .replace(/VALIDADE:.*$/gm, '')
+    .replace(/FABRICANTE:.*$/gm, '')
+    .replace(/RESPONSÁVEL TÉCNICO/gm, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+const SYSTEM_PROMPT = `Você é um médico intensivista pediátrico. Receberá dados brutos de exames laboratoriais, gasometria e imagem de um paciente do pronto-socorro infantil.
+
+Sua tarefa: redigir os resultados em formato COMPACTO e CORRIDO, exatamente no modelo abaixo. Use apenas abreviações padrão. Não use listas com travessão ou bullet points. Cada seção em uma linha ou poucas linhas contínuas.
+
+MODELO OBRIGATÓRIO DE SAÍDA:
+
+# EXAMES LABORATÓRIO RELEVANTES:
+[Hemograma: HB X HT X LEUCO X (diferencial se alterado) PLAQ X]
+[Bioquímica: PCR X Glicose X K X Na X Cr X Ureia X BT X BD X BI X Ca X Cai X TTPA X TP X AE X INR X Lactato X]
+[Se gasometria: Gasometria venosa: Ph X Pco2 X Po2 X BIC X Lac X BE X]
+
+# CULTURAS / PESQUISAS VIRAIS:
+[HMC: resultado / TR Antígeno Covid: resultado / Influenza A e B: resultado / outros]
+
+# EXAMES IMAGEM:
+[data: exame: achado]
+
+Regras:
+- Omita seções sem dados
+- Se valor estiver fora do ref, escreva normalmente (não use asterisco, não use negrito)
+- Mantenha o formato "#" para os títulos de seção
+- Não inclua valores de referência, só o resultado
+- Se não houver dado de algum item, simplesmente omita aquele item
+- Responda APENAS com o texto formatado, sem explicações, sem introdução`;
+
+async function processar() {
+  const raw = document.getElementById('input').value.trim();
+  if (!raw) return;
+
+  if (raw.length > MAX_CHARS) {
+    setStatus('error', `Texto muito longo (${raw.length} chars). Máx: ${MAX_CHARS}.`);
+    return;
+  }
+
+  const texto = preProcessar(raw);
+
+  document.getElementById('btn-run').disabled = true;
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('output-content').style.display = 'block';
+  document.getElementById('output-content').textContent = '';
+  document.getElementById('btn-copiar').style.display = 'none';
+  setStatus('loading', 'Processando...');
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: [{ role: 'user', content: texto }]
+      })
+    });
+
+    const data = await res.json();
+
+    if (data.error) throw new Error(data.error.message);
+
+    const resultado = data.content?.find(b => b.type === 'text')?.text?.trim() || '';
+    document.getElementById('output-content').textContent = resultado;
+    document.getElementById('btn-copiar').style.display = 'block';
+    setStatus('done', 'Pronto');
+  } catch (e) {
+    document.getElementById('output-content').textContent = 'Erro: ' + e.message;
+    setStatus('error', 'Erro ao processar');
+  }
+
+  document.getElementById('btn-run').disabled = false;
+}
+
+function copiar() {
+  const txt = document.getElementById('output-content').textContent;
+  navigator.clipboard.writeText(txt).then(() => {
+    const btn = document.getElementById('btn-copiar');
+    btn.textContent = 'Copiado!';
+    setTimeout(() => btn.textContent = 'Copiar tudo', 2000);
+  });
+}
+
+// Enter ctrl+enter to run
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') processar();
+});
+</script>
+</body>
+</html>
